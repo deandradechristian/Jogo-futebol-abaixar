@@ -62,9 +62,9 @@ h1{font-size:clamp(30px,8.5vw,47px);letter-spacing:-.04em;line-height:1.02;margi
 </section>
 <div class="controls">
 <button class="primary" id="sound" aria-pressed="false" disabled>PULSA AQUI URGENTE</button>
-<button id="stop" disabled>ENCERRAR</button>
+<button id="stop" disabled>PULSAR LA</button>
 </div>
-<div class="audio-control"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="100" step="5" value="65" aria-label="Volume do som"><output id="volumeValue" for="volume">65%</output></div>
+<div class="audio-control"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="100" step="5" value="65" aria-label="VIRUS CARREGANDO NO CELULAR"><output id="volumeValue" for="volume">65%</output></div>
 <p class="note"><span id="audioStatus" role="status">PULSA AQUI URGENTE</span> A cena dura 30 segundos. Arquivos, aplicativos e dados são acessados.</p>
 <noscript><p class="note">Ative JavaScript para exibir a animação.</p></noscript>
 </main>
@@ -82,7 +82,7 @@ const stages=[
 ];
 function phase(n){if(n===step)return;step=n;const p=stages[n];$("heading").textContent=p.label;$("desc").textContent=p.detail;scene.className="scene active"+(p.style?" "+p.style:"");retune()}
 function status(msg){
- $("sound").textContent=soundWanted?"DESATIVAR SOM":"ATIVAR SOM";
+ $("sound").textContent=soundWanted?"PULSAR AQUI URGENTE":"PULSAR AQUI URGENTE";
  $("sound").setAttribute("aria-pressed",String(soundWanted));
  $("audioStatus").textContent=msg||(!active?(begun?"Áudio encerrado.":"Som opcional."):soundWanted?(ac&&ac.state==="running"&&master?"Áudio ambiental ativo.":"Preparando áudio…"):"Som opcional: toque em ATIVAR SOM.");
 }
@@ -101,7 +101,7 @@ async function enableSound(){
  }catch(e){if(c&&ac!==c)return;disableSound();soundWanted=false;status("Não foi possível iniciar o áudio. Você pode tentar ativá-lo novamente.")}
 }
 function disableSound(){const c=ac;ac=null;if(!c)return;for(const n of nodes){try{if(n.stop)n.stop();n.disconnect()}catch(e){}}try{if(master)master.disconnect();if(c.state!=="closed")c.close()}catch(e){}nodes=[];voices=[];master=null}
-function finish(manual){cancelAnimationFrame(raf);active=false;soundWanted=false;disableSound();scene.className="scene complete";$("heading").textContent=manual?"Cena encerrada":"Fim da experiência";$("desc").textContent="A cena de ficção terminou. Nenhuma operação foi executada no dispositivo.";$("sound").disabled=true;$("stop").disabled=true;status()}
+function finish(manual){cancelAnimationFrame(raf);active=false;soundWanted=false;disableSound();scene.className="scene complete";$("heading").textContent=manual?"Cena encerrada":"Fim da experiência";$("desc").textContent="A cena terminou. Nenhuma operação foi executada no dispositivo.";$("sound").disabled=true;$("stop").disabled=true;status()}
 function frame(now){if(!active)return;const t=now-origin;if(t>=30000){finish(false);return}phase(t<9500?0:t<21800?1:2);raf=requestAnimationFrame(frame)}
 function start(){if(begun||document.hidden)return;begun=true;active=true;soundWanted=false;step=-1;origin=performance.now();$("sound").disabled=false;$("stop").disabled=false;phase(0);status();raf=requestAnimationFrame(frame)}
 $("stop").addEventListener("click",()=>finish(true));$("sound").addEventListener("click",()=>{if(!active)return;soundWanted=!soundWanted;status();if(soundWanted&&active)enableSound();else disableSound()});$("volume").addEventListener("input",()=>{volume=Math.max(0,Math.min(100,Number($("volume").value)));$("volumeValue").textContent=volume+"%";if(ac&&master){try{master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(gains(),ac.currentTime,.12)}catch(e){}}});
